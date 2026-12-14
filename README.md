@@ -55,11 +55,11 @@ I reproduced it, traced why nothing notices (client-go retries the watch silentl
 
 ## Best work
 
-### One routing decision was sending 5,006 Redis commands. Now it sends 17.
+### One routing decision was sending 5,006 Redis commands. Now it sends 22.
 
 [aibrix#3467](https://github.com/vllm-project/aibrix/pull/3467). The in-flight saturation filter read every ready pod before the strategy had picked candidates. At 5,000 ready pods that is 5,006 Redis commands per decision, at exactly the load where Redis is hottest.
 
-Reordering the pipeline makes all three stages read one snapshot, so the read stays O(K). Measured on real Redis 8.10.3 over 5,000 pods: 5,006 commands down to 17. [aibrix#3466](https://github.com/vllm-project/aibrix/pull/3466) pins that count as a test.
+Reordering the pipeline makes all three stages read one snapshot, so the read stays O(K). Measured on real Redis 8.10.3 over 5,000 pods: 5,006 commands down to 22. [aibrix#3466](https://github.com/vllm-project/aibrix/pull/3466) pins that count as a test.
 
 ### Two models were sharing one prefix cache
 
